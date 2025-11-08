@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareBytes - Connecting Surplus Food</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for artistic, elegant typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* === Global Styles (Your Aesthetic) === */
+        * {margin:0; padding:0; box-sizing:border-box;}
+        body {
+            font-family: 'Montserrat', sans-serif;
+            line-height:1.8;
+            color:#2c3e50;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc8 25%, #ffd3a5 50%, #ffaaa5 75%, #d4a5ff 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="%23ffffff" opacity="0.1"/><circle cx="20" cy="20" r="1" fill="%23ffffff" opacity="0.05"/><circle cx="80" cy="80" r="1.5" fill="%23ffffff" opacity="0.08"/></svg>') repeat;
+            z-index:-1; animation: float 20s ease-in-out infinite;
+        }
+        @keyframes float {0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);} }
+        .container {max-width:1400px; margin:0 auto; padding:0 20px;}
+
+        /* === Navbar === */
+        .navbar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            position: fixed; width:100%; top:0; z-index:100;
+            box-shadow:0 8px 32px rgba(0,0,0,0.1);
+            border-bottom:1px solid rgba(255,255,255,0.2);
+        }
+        .navbar .container {display:flex; justify-content:space-between; align-items:center; padding:1.5rem 0;}
+        .logo {font-family:'Dancing Script',cursive; font-size:2.5rem; color:#27ae60; text-shadow:2px 2px 4px rgba(0,0,0,0.1);}
+        .nav-links {list-style:none; display:flex;}
+        .nav-links li {margin-left:3rem;}
+        .nav-links a {color:#34495e; text-decoration:none; font-weight:600; position:relative; transition:all 0.3s ease;}
+        .nav-links a::after {content:''; position:absolute; bottom:-5px; left:0; width:0; height:2px; background:linear-gradient(90deg,#27ae60,#f39c12); transition:width 0.3s ease;}
+        .nav-links a:hover::after {width:100%;}
+        .nav-links a:hover {color:#27ae60; transform:translateY(-2px);}
+
+        /* === Hero Section === */
+        .hero-section {height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden;}
+        .hero-section::before {content:''; position:absolute; top:0; left:0; width:100%; height:100%; background: radial-gradient(circle, rgba(39,174,96,0.3) 0%, rgba(255,211,165,0.2) 100%); clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);}
+        .hero-title {font-family:'Dancing Script',cursive; font-size:4rem; color:#000; margin-bottom:1rem; text-shadow:3px 3px 6px rgba(0,0,0,0.3); animation:fadeInUp 2s ease-out;}
+        @keyframes fadeInUp {from{opacity:0; transform:translateY(50px);} to{opacity:1; transform:translateY(0);} }
+        .hero-subtitle {font-size:1.5rem; color:#345963; margin-bottom:3rem; animation:fadeInUp 2s ease-out 0.5s both;}
+        .cta-button {display:inline-block; padding:1.5rem 3rem; background: linear-gradient(45deg,#27ae60,#f39c12,#e74c3c); background-size:300% 300%; color:#fff; text-decoration:none; border-radius:50px; font-weight:600; transition:all 0.4s ease; box-shadow:0 8px 32px rgba(39,174,96,0.4); animation:pulse 2s infinite;}
+        @keyframes pulse {0%{box-shadow:0 8px 32px rgba(39,174,96,0.4);}50%{box-shadow:0 8px 32px rgba(39,174,96,0.8);}100%{box-shadow:0 8px 32px rgba(39,174,96,0.4);} }
+        .cta-button:hover {transform:scale(1.1) rotate(2deg); background-position:right center;}
+
+        /* === Modules === */
+        .modules-section {padding:6rem 0; text-align:center; scroll-margin-top:100px; font-family:'EB Garamond', serif;}
+        .modules-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2rem; margin-top:3rem;}
+        .module-card {background: rgba(255,255,255,0.95); padding:3rem; border-radius:25px; box-shadow:0 15px 45px rgba(0,0,0,0.1); transition:all 0.4s ease; cursor:pointer;}
+        .module-card:hover {transform:translateY(-10px) scale(1.05); box-shadow:0 25px 75px rgba(0,0,0,0.2);}
+        .module-icon {font-size:4rem; color:#27ae60; margin-bottom:1.5rem;}
+
+        /* === Sections === */
+        .section  {
+            padding:6rem 0;
+             opacity:0;
+              transform:translateY(100px) rotate(5deg); 
+              transition: all 1.2s cubic-bezier(0.25,0.46,0.45,0.94); 
+              scroll-margin-top:100px;
+            }
+        .section.animate {
+            opacity:1; 
+            transform:translateY(0) rotate(0deg);
+        }
+        .about-section {
+            background: rgba(255,255,255,0.9);
+            border-radius:20px; margin:3rem; 
+            box-shadow:0 20px 60px rgba(0,0,0,0.1); 
+            backdrop-filter:blur(10px); position:relative;
+        }
+        .about-section::before {
+            content:'🍎'; 
+            position:absolute; 
+            top:-20px; left:-20px;
+             font-size:4rem; 
+             opacity:0.5; 
+             animation:spin 10s linear infinite;
+            }
+        .vision-section, .mission-section {
+            background: linear-gradient(135deg, rgba(168,230,207,0.8), rgba(220,237,200,0.8)); 
+            clip-path: polygon(0 10%, 100% 0, 100% 90%, 0 100%);
+        }
+        .card {
+            background: rgba(255,255,255,0.95); 
+            padding:3rem;
+             border-radius:25px; 
+            box-shadow:0 15px 45px rgba(0,0,0,0.1);
+             text-align:center;
+              transition: all 0.4s ease; 
+              position:relative;
+               overflow:hidden;
+            }
+        .card::before {content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:linear-gradient(45deg, transparent, rgba(39,174,96,0.1), transparent); transform:rotate(45deg); transition:all 0.6s ease;}
+        .card:hover::before {transform:rotate(45deg) translate(50%,50%);}
+        .card:hover {transform:translateY(-10px) scale(1.05); box-shadow:0 25px 75px rgba(0,0,0,0.2);}
+        .card-icon {font-size:4rem; color:#27ae60; margin-bottom:1.5rem; transition:transform 0.3s ease;}
+        .card:hover .card-icon {transform:scale(1.2) rotate(10deg);}
+
+        /* === Contact Section === */
+        .contact-section {background: rgba(255,255,255,0.9); text-align:center; border-radius:20px; margin:3rem; box-shadow:0 20px 60px rgba(0,0,0,0.1); backdrop-filter:blur(10px); position:relative; padding:3rem;}
+        .contact-section::before {content:'📞'; position:absolute; top:-30px; left:-20px; font-size:4rem; opacity:0.4; animation:spin 15s linear infinite;}
+        .contact-form {margin-top:2rem; display:flex; flex-direction:column; gap:1rem;}
+        .contact-form input, .contact-form textarea {padding:0.75rem; border-radius:10px; border:1px solid #ddd; width:100%; font-size:1rem;}
+        .contact-form button {background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff; border:none; padding:0.75rem 1.5rem; border-radius:10px; cursor:pointer; transition:transform 0.3s ease;}
+        .contact-form button:hover {transform:scale(1.05);}
+
+        /* Footer */
+        .footer {background:linear-gradient(135deg,#27ae60,#f39c12); color:#060505; text-align:center; padding:2rem 0; position:relative;}
+        .footer::after {content:'🍽️'; position:absolute; bottom:10px; right:20px; font-size:2rem; opacity:0.7;}
+
+        /* Responsive */
+        @media(max-width:768px){
+            .hero-title{font-size:2.5rem;}
+            .nav-links{flex-direction:column; margin-top:1rem;}
+            .nav-links li{margin:0.5rem 0;}
+            .card{padding:2rem;}
+            .modules-grid{grid-template-columns:1fr;}
+        }
+        @keyframes spin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+
+
+        /* === Dashboard Section (Restaurant) === */
+        .dashboard-section {
+            display: none; /* shown after login */
+            padding: 8rem 0;
+        }
+        .dashboard-card {
+            max-width: 1100px;
+            margin: 2rem auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.12);
+        }
+        .dashboard-header {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:1rem;
+            margin-bottom:1rem;
+        }
+        .dashboard-header h2 {
+            font-family:'Dancing Script', cursive;
+            font-size:2.25rem;
+            color:#2c3e50;
+            margin:0;
+        }
+        .dashboard-actions {display:flex; gap:0.75rem; align-items:center;}
+        .btn {padding:0.8rem 1rem; border-radius:10px; border:none; cursor:pointer; font-weight:600;}
+        .btn-primary {background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff;}
+        .btn-danger {background:#e74c3c; color:#fff;}
+        .dashboard-form input, .dashboard-form select, .dashboard-form textarea {
+            width:100%; padding:0.75rem; margin-top:0.9rem; border-radius:10px; border:1px solid #ddd; font-size:1rem;
+        }
+        .dashboard-grid {
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:1.2rem;
+            margin-top:1rem;
+        }
+        @media(max-width:900px){
+            .dashboard-grid {grid-template-columns:1fr;}
+        }
+        .history-table {
+            width:100%;
+            border-collapse:collapse;
+            margin-top:1rem;
+        }
+        .history-table th, .history-table td {
+            padding:0.8rem; border-bottom:1px solid #eee; text-align:left;
+        }
+
+
+        /* === NGO Dashboard (similar style) === */
+        .ngo-section {
+            display: none;
+            padding: 8rem 0;
+        }
+        .ngo-card {
+            max-width: 1100px;
+            margin: 2rem auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.12);
+        }
+        .ngo-header {display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;}
+        .ngo-list {display:grid; gap:1rem; margin-top:1rem;}
+        .ngo-item {
+            background:rgba(246,246,246,0.9); padding:1rem; border-radius:12px; display:flex; justify-content:space-between; align-items:center;
+        }
+
+        /* Pickup form modal */
+        .pickup-modal {
+            display:none;
+            position:fixed; left:0; top:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);
+            z-index:3000; justify-content:center; align-items:center;
+        }
+        .pickup-box {
+            width:90%; max-width:520px; background:rgba(255,255,255,0.98);
+            padding:1.5rem; border-radius:12px;
+        }
+        .pickup-box input, .pickup-box textarea {width:100%; padding:0.7rem; margin-top:0.7rem; border-radius:8px; border:1px solid #ddd;}
+        .pickup-actions {display:flex; gap:0.6rem; margin-top:0.9rem; justify-content:flex-end;}
+    </style>
+</head>
+<body>
+
+    <!-- Restaurant login modal (keeps as option too) -->
+    <div id="restaurantModal" class="fullscreen-modal" style="
+        display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(0,0,0,0.8); backdrop-filter:blur(8px);
+        z-index:2000; justify-content:center; align-items:center;
+    ">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="modal-box" style="
+            width:90%; max-width:500px; background:rgba(255,255,255,0.95);
+            padding:2rem; border-radius:20px;
+        ">
+            <span onclick="closeRestaurantModal()" style="float:right; font-size:24px; cursor:pointer;">&times;</span>
+            <h2>Restaurant Login</h2>
+
+            <input id="loginEmail" placeholder="Enter Email" style="width:100%; padding:0.8rem; margin-top:1rem;">
+            <input id="loginPass" type="password" placeholder="Enter Password" style="width:100%; padding:0.8rem; margin-top:1rem;">
+
+            <button onclick="restaurantLogin()" style="
+                width:100%; margin-top:1.5rem; padding:0.9rem;
+                border:none; border-radius:10px;
+                background:linear-gradient(45deg,#27ae60,#f39c12); color:white; font-weight:600;
+            ">Login</button>
+        </div>
+    </div>
+    <!-- end modal -->
+
+    <!-- NGO Login / Register Modal -->
+    <div id="ngoModal" class="fullscreen-modal" style="
+        display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(0,0,0,0.8); backdrop-filter:blur(8px);
+        z-index:2000; justify-content:center; align-items:center;
+    ">
+        <div style="width:90%; max-width:520px; background:rgba(255,255,255,0.95); padding:2rem; border-radius:16px;">
+            <span onclick="closeNgoModal()" style="float:right; font-size:24px; cursor:pointer;">&times;</span>
+            <h2>NGO Access</h2>
+            <div id="ngoAuthChoice">
+                <button onclick="showNgoLogin()" style="margin-top:1rem; padding:0.8rem 1rem; border-radius:10px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff; font-weight:600;">Login</button>
+                <button onclick="showNgoRegister()" style="margin-top:1rem; padding:0.8rem 1rem; border-radius:10px; border:none; background:#f0f0f0; color:#333; font-weight:600; margin-left:0.8rem;">Register</button>
+            </div>
+
+            <div id="ngoLoginForm" style="display:none; margin-top:1rem;">
+                <input id="ngoLoginEmail" placeholder="Enter NGO Email" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="ngoLoginPass" type="password" placeholder="Enter Password" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <button onclick="ngoLogin()" style="margin-top:1rem; padding:0.8rem; width:100%; border-radius:8px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff;">Login</button>
+            </div>
+
+            <div id="ngoRegisterForm" style="display:none; margin-top:1rem;">
+                <input id="ngoRegName" placeholder="NGO Name" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="ngoRegEmail" placeholder="Email" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="ngoRegPass" type="password" placeholder="Password" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <button onclick="ngoRegister()" style="margin-top:1rem; padding:0.8rem; width:100%; border-radius:8px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff;">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Login / Register Modal (added) -->
+    <div id="eventModal" class="fullscreen-modal" style="
+        display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(0,0,0,0.8); backdrop-filter:blur(8px);
+        z-index:2000; justify-content:center; align-items:center;
+    ">
+        <div style="width:90%; max-width:520px; background:rgba(255,255,255,0.95); padding:2rem; border-radius:16px;">
+            <span onclick="closeEventModal()" style="float:right; font-size:24px; cursor:pointer;">&times;</span>
+            <h2>Event Organizer Access</h2>
+            <div id="eventAuthChoice">
+                <button onclick="showEventLogin()" style="margin-top:1rem; padding:0.8rem 1rem; border-radius:10px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff; font-weight:600;">Login</button>
+                <button onclick="showEventRegister()" style="margin-top:1rem; padding:0.8rem 1rem; border-radius:10px; border:none; background:#f0f0f0; color:#333; font-weight:600; margin-left:0.8rem;">Register</button>
+            </div>
+
+            <div id="eventLoginForm" style="display:none; margin-top:1rem;">
+                <input id="eventLoginEmail" placeholder="Enter Email" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="eventLoginPass" type="password" placeholder="Enter Password" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <button onclick="eventLogin()" style="margin-top:1rem; padding:0.8rem; width:100%; border-radius:8px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff;">Login</button>
+            </div>
+
+            <div id="eventRegisterForm" style="display:none; margin-top:1rem;">
+                <input id="eventRegEventName" placeholder="Event Name" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="eventRegDonor" placeholder="Donor Name" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="eventRegEmail" placeholder="Email" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="eventRegPass" type="password" placeholder="Password" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <input id="eventRegContact" placeholder="Contact" style="width:100%; padding:0.8rem; margin-top:1rem;">
+                <button onclick="eventRegister()" style="margin-top:1rem; padding:0.8rem; width:100%; border-radius:8px; border:none; background:linear-gradient(45deg,#27ae60,#f39c12); color:#fff;">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pickup modal used by NGO when placing order -->
+    <div id="pickupModal" class="pickup-modal">
+        <div class="pickup-box">
+            <h3>Pickup Details</h3>
+            <input id="pickupPerson" placeholder="Pickup Person Name">
+            <input id="pickupContact" placeholder="Pickup Person Contact">
+            <input id="pickupDate" type="date">
+            <input id="pickupTime" type="time">
+            <input id="orphanageName" placeholder="Orphanage Name">
+            <input id="orphanageContact" placeholder="Orphanage Contact">
+            <div class="pickup-actions">
+                <button onclick="submitPickup()" class="btn btn-primary">Submit</button>
+                <button onclick="closePickupModal()" class="btn" style="background:#f0f0f0;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">ShareBytes <i class="fas fa-utensils"></i></h1>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#modules">Modules</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#vision">Vision</a></li>
+                <li><a href="#mission">Mission</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container">
+            <h2 class="hero-title">"Turning Extra into ExtraOrdinary"</h2>
+            <p class="hero-subtitle">“From your plate to someone’s heart ❤️, every bite counts—because sharing is the new cool 😎, let’s make it happen Guyss !!”</p>
+            <a href="#modules" class="cta-button">Explore Modules <i class="fas fa-arrow-down"></i></a>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section id="modules" class="modules-section">
+        <div class="container">
+            <h1>Here goes the Modules !</h1>
+            <div class="modules-grid">
+                <div class="module-card" onclick="openLoginModal()">
+                    <i class="fas fa-utensils module-icon"></i>
+                    <h2>Restaurant</h2>
+                    <p>Post surplus food and connect with NGOs.</p>
+                </div>
+                <div class="module-card" onclick="openNgoModal()">
+                    <i class="fas fa-hands-helping module-icon"></i>
+                    <h2>NGO</h2>
+                    <p>View and order available food donations.</p>
+                </div>
+                <!-- changed to open event modal instead of external file -->
+                <div class="module-card" onclick="openEventModal()">
+                    <i class="fas fa-calendar-alt module-icon"></i>
+                    <h2>Event Organizer</h2>
+                    <p>Share leftover food from events.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="section about-section">
+        <div class="container">
+            <h2>About Us</h2>
+            <p>ShareBytes is dedicated to bridging the gap between surplus food and those in need. Our platform connects restaurants, hotels, and event organizers with NGOs and community centers to efficiently redistribute excess food, reducing waste and combating hunger. We believe in a world where good food never goes to waste, and every plate can make a difference.</p>
+        </div>
+    </section>
+
+    <!-- Vision -->
+    <section id="vision" class="section vision-section">
+        <div class="container">
+            <div class="card">
+                <i class="fas fa-eye card-icon"></i>
+                <h3>Vision</h3>
+                <p>Our vision is to eliminate food waste and ensure food security for everyone. We believe that every surplus meal can bring hope and nourishment to those in need. By connecting restaurants, NGOs, and communities, we aim to foster stronger, more compassionate relationships. Together, we can build a world where no food goes to waste and every person feels cared for.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission -->
+    <section id="mission" class="section mission-section">
+        <div class="container">
+            <div class="card">
+                <i class="fas fa-bullseye card-icon"></i>
+                <h3>Mission</h3>
+                <p>Our mission is to provide an intuitive and efficient platform that ensures the safe and swift distribution of surplus food from donors to beneficiaries. We strive to connect restaurants, NGOs, and communities seamlessly, minimizing food waste while maximizing impact. Through transparency, reliability, and user-friendly technology, we aim to make donating and receiving food easier than ever. Ultimately, we want to empower individuals and organizations to take meaningful action, fostering a culture of sharing, compassion, and sustainability.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section contact-section">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <p>Email 📮: <a href="mailto: ankitahirmukhe@gmail.com" style="color:#27ae60; text-decoration:none;"> ankitahirmukhe@gmail.com</a></p>
+            <p>Phone 📞: <a href="tel:=919529074250" style="color:#27ae60; text-decoration:none;">+91 9529074250</a></p>
+            
+            <!-- Message Box -->
+            <form class="contact-form">
+                <input type="text" placeholder="Your Name" required>
+                <input type="email" placeholder="Your Email" required>
+                <textarea placeholder="Your Query / Suggestion" rows="4" required></textarea>
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Restaurant Dashboard Section (hidden until login) -->
+    <section id="restaurantDashboard" class="dashboard-section">
+        <div class="dashboard-card">
+            <div class="dashboard-header">
+                <h2>HELLO! Post Your Food</h2>
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary" id="showFormBtn">Post Food</button>
+                    <button class="btn btn-primary" id="showHistoryBtn">Show History</button>
+                    <button class="btn btn-danger" id="dashboardLogoutBtn">Logout</button>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div id="dashboardForm" class="dashboard-form">
+                <div class="dashboard-grid">
+                    <div>
+                        <label>Food Name</label>
+                        <input id="dbFoodName" placeholder="Food Name">
+                    </div>
+                    <div>
+                        <label>Type</label>
+                        <select id="dbFoodType">
+                            <option>Veg</option>
+                            <option>Non-Veg</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Servings</label>
+                        <input id="dbServings" type="number" placeholder="Servings">
+                    </div>
+                    <div>
+                        <label>Expiry Date</label>
+                        <input id="dbExpiryDate" type="date">
+                    </div>
+
+                    <div style="grid-column:1/3;">
+                        <label>Expiry Time</label>
+                        <input id="dbExpiryTime" type="time">
+                    </div>
+
+                    <div style="grid-column:1/3;">
+                        <label>Address</label>
+                        <textarea id="dbAddress" rows="2" placeholder="Restaurant Address"></textarea>
+                    </div>
+
+                    <div style="grid-column:1/3;">
+                        <label>Contact</label>
+                        <input id="dbContact" placeholder="Contact Number">
+                    </div>
+
+                    <div style="grid-column:1/3; display:flex; align-items:end; gap:0.5rem;">
+                        <button class="btn btn-primary" id="placeOrderBtn">Place Order</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div id="dashboardHistory" style="display:none;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Food</th>
+                            <th>Type</th>
+                            <th>Servings</th>
+                            <th>Expiry</th>
+                            <th>Status</th>
+                            <th>Pickup Person</th>
+                            <th>Pickup Contact</th>
+                            <th>Orphanage Name</th>
+                            <th>Orphanage Contact</th>
+                            <th>Pickup Date</th>
+                            <th>Pickup Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dbHistoryBody"></tbody>
+                </table>
+                <div style="margin-top:1rem; display:flex; gap:0.6rem;">
+                    <button class="btn btn-primary" id="backToFormBtn">Back to Form</button>
+                    <button class="btn" id="clearHistoryBtn" style="background:#f0f0f0;">Clear History</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NGO Dashboard Section (hidden until NGO login) -->
+    <section id="ngoDashboard" class="ngo-section">
+        <div class="ngo-card">
+            <div class="ngo-header">
+                <h2>NGO Dashboard — Browse Available Food</h2>
+                <div>
+                    <button class="btn btn-primary" id="ngoLogoutBtn">Logout</button>
+                </div>
+            </div>
+
+            <div>
+                <label style="font-weight:600;">Filter:</label>
+                <select id="ngoFilter" style="padding:0.5rem; margin-left:0.5rem; border-radius:8px; border:1px solid #ddd;">
+                    <option value="all">All</option>
+                    <option value="available">Available (Not Booked)</option>
+                    <option value="booked">Booked</option>
+                </select>
+            </div>
+
+            <div id="ngoList" class="ngo-list"></div>
+        </div>
+    </section>
+
+    <!-- Event Dashboard Section (hidden until login) -->
+    <section id="eventDashboard" class="dashboard-section">
+        <div class="dashboard-card">
+            <div class="dashboard-header">
+                <h2>Heyy! Thanks for donating! Please post food</h2>
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary" id="eventShowFormBtn">Post Food</button>
+                    <button class="btn btn-primary" id="eventShowHistoryBtn">Show History</button>
+                    <button class="btn btn-danger" id="eventLogoutBtn">Logout</button>
+                </div>
+            </div>
+
+            <!-- Event Form -->
+            <div id="eventForm" class="dashboard-form">
+                <div class="dashboard-grid">
+                    <div>
+                        <label>Event Name</label>
+                        <input id="evEventName" placeholder="Event Name">
+                    </div>
+                    <div>
+                        <label>Donor Name</label>
+                        <input id="evDonorName" placeholder="Donor Name">
+                    </div>
+
+                    <div>
+                        <label>Donor Contact</label>
+                        <input id="evDonorContact" placeholder="Donor Contact">
+                    </div>
+                    <div>
+                        <label>Food Name</label>
+                        <input id="evFoodName" placeholder="Food Name">
+                    </div>
+
+                    <div>
+                        <label>Type</label>
+                        <select id="evFoodType">
+                            <option>Veg</option>
+                            <option>Non-Veg</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Servings</label>
+                        <input id="evServings" type="number" placeholder="Servings">
+                    </div>
+
+                    <div>
+                        <label>Expiry Date</label>
+                        <input id="evExpiryDate" type="date">
+                    </div>
+                    <div>
+                        <label>Expiry Time</label>
+                        <input id="evExpiryTime" type="time">
+                    </div>
+
+                    <div style="grid-column:1/3;">
+                        <label>Address</label>
+                        <textarea id="evAddress" rows="2" placeholder="Event Address"></textarea>
+                    </div>
+
+                    <div style="grid-column:1/3; display:flex; align-items:end; gap:0.5rem;">
+                        <button class="btn btn-primary" id="eventPostFoodBtn">Post Food</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event History -->
+            <div id="eventHistory" style="display:none;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            
+                            <th>Donor</th>
+                            <th>Food</th>
+                            
+                            <th>Servings</th>
+                            <th>Expiry</th>
+                            <th>Status</th>
+                            <th>Pickup Person</th>
+                            <th>Pickup Contact</th>
+                            <th>Orphanage Name</th>
+                            <th>Orphanage Contact</th>
+                            <th>Pickup Date</th>
+                            <th>Pickup Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventHistoryBody"></tbody>
+                </table>
+                <div style="margin-top:1rem; display:flex; gap:0.6rem;">
+                    <button class="btn btn-primary" id="eventBackBtn">Back to Form</button>
+                    <button class="btn" id="eventClearHistoryBtn" style="background:#f0f0f0;">Clear History</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+ <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 ShareBytes. Too glam to give a damn 💫🖤</p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor=>{
+            anchor.addEventListener('click', function(e){
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({behavior:'smooth', block:'start'});
+            });
+        });
+
+        // Section animations
+        const sections = document.querySelectorAll('.section');
+        const observer = new IntersectionObserver(entries=>{
+            entries.forEach(entry=>{
+                if(entry.isIntersecting){entry.target.classList.add('animate');}
+            });
+        }, {threshold:0.2, rootMargin:'0px 0px -100px 0px'});
+        sections.forEach(section=>observer.observe(section));
+
+        // Typing effect for hero title
+        const heroTitle = document.querySelector('.hero-title');
+        const text = heroTitle.textContent;
+        heroTitle.textContent = '';
+        let i = 0;
+        function typeWriter() {
+            if(i<text.length){heroTitle.textContent+=text.charAt(i); i++; setTimeout(typeWriter,100);}
+        }
+        setTimeout(typeWriter,1000);
+
+        /* ------------------ RESTAURANT & NGO & EVENT FLOW ------------------ */
+
+        // Elements to hide/show when switching to dashboards
+        const homeElements = [
+            document.getElementById('home'),
+            document.getElementById('modules'),
+            document.getElementById('about'),
+            document.getElementById('vision'),
+            document.getElementById('mission'),
+            document.getElementById('contact'),
+            document.querySelector('footer.footer')
+        ];
+
+        function hideHome() {
+            homeElements.forEach(el=>{
+                if(el) el.style.display = 'none';
+            });
+        }
+        function showHome() {
+            homeElements.forEach(el=>{
+                if(el) el.style.display = '';
+            });
+        }
+
+        /* ------------------ Restaurant logic ------------------ */
+
+        // open/close restaurant modal
+        function openLoginModal() {
+            document.getElementById("restaurantModal").style.display = "flex";
+            document.getElementById("loginScreen").style.display = "block";
+        }
+        function closeRestaurantModal() {
+            document.getElementById("restaurantModal").style.display = "none";
+        }
+
+        // on load: if restaurant or NGO or event logged in, show respective dashboard
+        window.addEventListener('DOMContentLoaded', ()=>{
+            const logged = localStorage.getItem('restaurantLogged');
+            const ngoLogged = localStorage.getItem('ngoLogged');
+            const eventLogged = localStorage.getItem('eventLogged');
+            if (logged) {
+                showRestaurantDashboard();
+            } else if (ngoLogged) {
+                showNgoDashboard();
+            } else if (eventLogged) {
+                showEventDashboard();
+            }
+        });
+
+        function restaurantLogin() {
+            let email = document.getElementById("loginEmail").value.trim();
+            let pass = document.getElementById("loginPass").value.trim();
+
+            if (!email || !pass) { alert("Fill all fields"); return; }
+            localStorage.setItem("restaurantLogged", email);
+            closeRestaurantModal();
+            showRestaurantDashboard();
+        }
+
+        function showRestaurantDashboard() {
+            hideHome();
+            document.getElementById('restaurantDashboard').style.display = 'block';
+            document.getElementById('ngoDashboard').style.display = 'none';
+            document.getElementById('eventDashboard').style.display = 'none';
+            // ensure form visible
+            document.getElementById('dashboardForm').style.display = '';
+            document.getElementById('dashboardHistory').style.display = 'none';
+            // render history (restaurant-only)
+            renderDashboardHistory();
+        }
+
+        // Logout from restaurant dashboard
+        document.getElementById('dashboardLogoutBtn').addEventListener('click', ()=>{
+            localStorage.removeItem('restaurantLogged');
+            document.getElementById('restaurantDashboard').style.display = 'none';
+            showHome();
+        });
+
+        // Place order (restaurant posting) - added source:'restaurant'
+        document.getElementById('placeOrderBtn').addEventListener('click', ()=>{
+            const foodName = document.getElementById('dbFoodName').value.trim();
+            const foodType = document.getElementById('dbFoodType').value;
+            const servings = document.getElementById('dbServings').value.trim();
+            const expiryDate = document.getElementById('dbExpiryDate').value;
+            const expiryTime = document.getElementById('dbExpiryTime').value;
+            const address = document.getElementById('dbAddress').value.trim();
+            const contact = document.getElementById('dbContact').value.trim();
+
+            if (!foodName || !servings || !expiryDate || !expiryTime || !address || !contact) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const order = {
+                id: 'f_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+                source: 'restaurant',
+                foodName, foodType, servings,
+                expiry: expiryDate + ' ' + expiryTime,
+                address, contact,
+                status: 'Not yet booked',
+                postedAt: new Date().toISOString(),
+                pickup: null // will be filled by NGO when booking
+            };
+
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            history.push(order);
+            localStorage.setItem('foodHistory', JSON.stringify(history));
+
+            alert('Order Posted Successfully');
+            // clear form
+            document.getElementById('dbFoodName').value = '';
+            document.getElementById('dbServings').value = '';
+            document.getElementById('dbExpiryDate').value = '';
+            document.getElementById('dbExpiryTime').value = '';
+            document.getElementById('dbAddress').value = '';
+            document.getElementById('dbContact').value = '';
+            // re-render history and ngo list
+            renderDashboardHistory();
+            renderNgoList();
+        });
+
+        // Render restaurant dashboard history (with pickup details)
+        function renderDashboardHistory() {
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            const tbody = document.getElementById('dbHistoryBody');
+            tbody.innerHTML = '';
+            // show only restaurant posts in restaurant history
+            const restaurantPosts = history.filter(h => (h.source || 'restaurant') === 'restaurant');
+            if (restaurantPosts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:1rem;">No records found</td></tr>';
+                return;
+            }
+            // show reverse (most recent first)
+            restaurantPosts.slice().reverse().forEach(h=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${escapeHtml(h.foodName)}</td>
+                    <td>${escapeHtml(h.foodType)}</td>
+                    <td>${escapeHtml(h.servings)}</td>
+                    <td>${escapeHtml(h.expiry)}</td>
+                    <td>${escapeHtml(h.status || 'Not yet booked')}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupPerson) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupContact) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.orphanageName) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.orphanageContact) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupDate) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupTime) : '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Dashboard UI controls
+        document.getElementById('showFormBtn').addEventListener('click', ()=>{
+            document.getElementById('dashboardForm').style.display = '';
+            document.getElementById('dashboardHistory').style.display = 'none';
+        });
+        document.getElementById('showHistoryBtn').addEventListener('click', ()=>{
+            renderDashboardHistory();
+            document.getElementById('dashboardForm').style.display = 'none';
+            document.getElementById('dashboardHistory').style.display = '';
+        });
+        document.getElementById('backToFormBtn').addEventListener('click', ()=>{
+            document.getElementById('dashboardForm').style.display = '';
+            document.getElementById('dashboardHistory').style.display = 'none';
+        });
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', ()=>{
+            if (!confirm('Clear all posted orders?')) return;
+            // clear only restaurant posts from foodHistory
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            const remaining = history.filter(h => (h.source || 'restaurant') !== 'restaurant');
+            localStorage.setItem('foodHistory', JSON.stringify(remaining));
+            renderDashboardHistory();
+            renderNgoList();
+        });
+
+        /* ------------------ NGO logic ------------------ */
+
+        function openNgoModal() {
+            document.getElementById('ngoModal').style.display = 'flex';
+            // reset forms visibility
+            document.getElementById('ngoAuthChoice').style.display = '';
+            document.getElementById('ngoLoginForm').style.display = 'none';
+            document.getElementById('ngoRegisterForm').style.display = 'none';
+        }
+        function closeNgoModal() {
+            document.getElementById('ngoModal').style.display = 'none';
+        }
+        function showNgoLogin() {
+            document.getElementById('ngoAuthChoice').style.display = 'none';
+            document.getElementById('ngoLoginForm').style.display = '';
+            document.getElementById('ngoRegisterForm').style.display = 'none';
+        }
+        function showNgoRegister() {
+            document.getElementById('ngoAuthChoice').style.display = 'none';
+            document.getElementById('ngoLoginForm').style.display = 'none';
+            document.getElementById('ngoRegisterForm').style.display = '';
+        }
+
+        function ngoRegister() {
+            const name = document.getElementById('ngoRegName').value.trim();
+            const email = document.getElementById('ngoRegEmail').value.trim();
+            const pass = document.getElementById('ngoRegPass').value.trim();
+            if (!name || !email || !pass) { alert('Please fill all fields'); return; }
+
+            // Save NGO in localStorage (simple)
+            const ngos = JSON.parse(localStorage.getItem('ngos') || '[]');
+            if (ngos.some(n => n.email === email)) { alert('Email already registered'); return; }
+            ngos.push({ id: 'ngo_' + Date.now(), name, email, pass });
+            localStorage.setItem('ngos', JSON.stringify(ngos));
+            alert('Registered successfully. Please login.');
+            showNgoLogin();
+        }
+
+        function ngoLogin() {
+            const email = document.getElementById('ngoLoginEmail').value.trim();
+            const pass = document.getElementById('ngoLoginPass').value.trim();
+            if (!email || !pass) { alert('Please fill all fields'); return; }
+
+            const ngos = JSON.parse(localStorage.getItem('ngos') || '[]');
+            const ngo = ngos.find(n => n.email === email && n.pass === pass);
+            if (!ngo) { alert('Invalid credentials or not registered'); return; }
+            // store logged NGO
+            localStorage.setItem('ngoLogged', JSON.stringify({ id: ngo.id, name: ngo.name, email: ngo.email }));
+            closeNgoModal();
+            showNgoDashboard();
+        }
+
+        function showNgoDashboard() {
+            hideHome();
+            document.getElementById('restaurantDashboard').style.display = 'none';
+            document.getElementById('ngoDashboard').style.display = 'block';
+            document.getElementById('eventDashboard').style.display = 'none';
+            renderNgoList(); // render UI list
+            // ensure filter control active
+        }
+
+        // Logout NGO
+        document.getElementById('ngoLogoutBtn').addEventListener('click', ()=>{
+            localStorage.removeItem('ngoLogged');
+            document.getElementById('ngoDashboard').style.display = 'none';
+            showHome();
+        });
+
+        // Render list of posts for NGO with Place Order button (shows restaurant + event)
+        function renderNgoList() {
+            const container = document.getElementById('ngoList');
+            container.innerHTML = '';
+            const filter = document.getElementById('ngoFilter') ? document.getElementById('ngoFilter').value : 'all';
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            // choose items depending on filter
+            let items = history.slice().reverse();
+            if (filter === 'available') items = items.filter(it => (it.status || 'Not yet booked') !== 'Booked');
+            if (filter === 'booked') items = items.filter(it => (it.status || 'Not yet booked') === 'Booked');
+
+            if (items.length === 0) {
+                container.innerHTML = '<div style="padding:1rem; color:#666;">No food posts to show.</div>';
+                return;
+            }
+
+            items.forEach(item=>{
+                const div = document.createElement('div');
+                div.className = 'ngo-item';
+                // show event/restaurant additional info
+                let meta = '';
+                if (item.source === 'event') {
+                    meta = `<div style="font-size:0.9rem;color:#444;">Event: ${escapeHtml(item.eventName)} • Donor: ${escapeHtml(item.donorName)} (${escapeHtml(item.donorContact)})</div>`;
+                } else {
+                    meta = `<div style="font-size:0.9rem;color:#444;">Restaurant Address: ${escapeHtml(item.address)}</div>`;
+                }
+                div.innerHTML = `<div>
+                    <strong>${escapeHtml(item.foodName)}</strong> — ${escapeHtml(item.foodType)} • ${escapeHtml(item.servings)} servings
+                    <div style="font-size:0.9rem; color:#555; margin-top:6px;">Expiry: ${escapeHtml(item.expiry)} • Status: ${escapeHtml(item.status || 'Not yet booked')}</div>
+                    ${meta}
+                </div>
+                <div>
+                    <button class="btn btn-primary" ${ (item.status === 'Booked') ? 'disabled' : '' } onclick="ngoPlaceOrder('${item.id}')">Place Order</button>
+                </div>`;
+                container.appendChild(div);
+            });
+        }
+
+        // NGO clicks Place Order -> open pickup modal and store selected food id
+        let ngoSelectedFoodId = null;
+        function ngoPlaceOrder(foodId) {
+            ngoSelectedFoodId = foodId;
+            // open pickup modal
+            document.getElementById('pickupModal').style.display = 'flex';
+            // clear fields
+            document.getElementById('pickupPerson').value = '';
+            document.getElementById('pickupContact').value = '';
+            document.getElementById('pickupDate').value = '';
+            document.getElementById('pickupTime').value = '';
+            document.getElementById('orphanageName').value = '';
+            document.getElementById('orphanageContact').value = '';
+        }
+        function closePickupModal() {
+            document.getElementById('pickupModal').style.display = 'none';
+            ngoSelectedFoodId = null;
+        }
+
+        // When NGO submits pickup form
+        function submitPickup() {
+            if (!ngoSelectedFoodId) { alert('No food selected'); return; }
+            const pName = document.getElementById('pickupPerson').value.trim();
+            const pContact = document.getElementById('pickupContact').value.trim();
+            const pDate = document.getElementById('pickupDate').value;
+            const pTime = document.getElementById('pickupTime').value;
+            const orphanName = document.getElementById('orphanageName').value.trim();
+            const orphanContact = document.getElementById('orphanageContact').value.trim();
+
+            if (!pName || !pContact || !pDate || !pTime || !orphanName || !orphanContact) {
+                alert('Please fill all pickup fields');
+                return;
+            }
+
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            // compare as strings to avoid type mismatch
+            const idx = history.findIndex(h => String(h.id) === String(ngoSelectedFoodId));
+            if (idx === -1) { alert('Food item not found'); closePickupModal(); return; }
+
+            // attach pickup details and mark status booked
+            history[idx].status = 'Booked';
+            history[idx].pickup = {
+                pickupPerson: pName,
+                pickupContact: pContact,
+                pickupDate: pDate,
+                pickupTime: pTime,
+                orphanageName: orphanName,
+                orphanageContact: orphanContact,
+                bookedBy: JSON.parse(localStorage.getItem('ngoLogged') || 'null'),
+                bookedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('foodHistory', JSON.stringify(history));
+            alert('Order placed successfully. Status updated to "Booked".');
+
+            // refresh views
+            closePickupModal();
+            renderNgoList();
+            renderDashboardHistory();
+            renderEventHistory();
+        }
+
+        // NGO filter change
+        document.getElementById('ngoFilter').addEventListener('change', ()=>{
+            renderNgoList();
+        });
+
+        /* ------------------ EVENT logic (added) ------------------ */
+
+        function openEventModal() {
+            document.getElementById('eventModal').style.display = 'flex';
+            document.getElementById('eventAuthChoice').style.display = '';
+            document.getElementById('eventLoginForm').style.display = 'none';
+            document.getElementById('eventRegisterForm').style.display = 'none';
+        }
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+        function showEventLogin() {
+            document.getElementById('eventAuthChoice').style.display = 'none';
+            document.getElementById('eventLoginForm').style.display = '';
+            document.getElementById('eventRegisterForm').style.display = 'none';
+        }
+        function showEventRegister() {
+            document.getElementById('eventAuthChoice').style.display = 'none';
+            document.getElementById('eventLoginForm').style.display = 'none';
+            document.getElementById('eventRegisterForm').style.display = '';
+        }
+
+        function eventRegister() {
+            const eventName = document.getElementById('eventRegEventName').value.trim();
+            const donor = document.getElementById('eventRegDonor').value.trim();
+            const email = document.getElementById('eventRegEmail').value.trim();
+            const pass = document.getElementById('eventRegPass').value.trim();
+            const contact = document.getElementById('eventRegContact').value.trim();
+            if (!eventName || !donor || !email || !pass || !contact) { alert('Please fill all fields'); return; }
+
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            if (events.some(e => e.email === email)) { alert('Email already registered'); return; }
+            events.push({ id:'ev_' + Date.now(), eventName, donor, email, pass, contact });
+            localStorage.setItem('events', JSON.stringify(events));
+            alert('Registered successfully. Please login.');
+            showEventLogin();
+        }
+
+        function eventLogin() {
+            const email = document.getElementById('eventLoginEmail').value.trim();
+            const pass = document.getElementById('eventLoginPass').value.trim();
+            if (!email || !pass) { alert('Please fill all fields'); return; }
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const ev = events.find(e => e.email === email && e.pass === pass);
+            if (!ev) { alert('Invalid credentials or not registered'); return; }
+            localStorage.setItem('eventLogged', JSON.stringify(ev));
+            closeEventModal();
+            showEventDashboard();
+        }
+
+        function showEventDashboard() {
+            hideHome();
+            document.getElementById('restaurantDashboard').style.display = 'none';
+            document.getElementById('ngoDashboard').style.display = 'none';
+            document.getElementById('eventDashboard').style.display = 'block';
+            // show form
+            document.getElementById('eventForm').style.display = '';
+            document.getElementById('eventHistory').style.display = 'none';
+            renderEventHistory();
+        }
+
+        // Logout event organizer
+        document.getElementById('eventLogoutBtn').addEventListener('click', ()=>{
+            localStorage.removeItem('eventLogged');
+            document.getElementById('eventDashboard').style.display = 'none';
+            showHome();
+        });
+
+        // Post food as event organizer (adds to same foodHistory with source:'event')
+        document.getElementById('eventPostFoodBtn').addEventListener('click', ()=>{
+            const loggedEv = JSON.parse(localStorage.getItem('eventLogged') || 'null');
+            // If not logged, but we allowed register+post without forcing login earlier, we will still take entered event fields
+            const eventName = document.getElementById('evEventName').value.trim() || (loggedEv ? loggedEv.eventName : '');
+            const donorName = document.getElementById('evDonorName').value.trim() || (loggedEv ? loggedEv.donor : '');
+            const donorContact = document.getElementById('evDonorContact').value.trim() || (loggedEv ? loggedEv.contact : '');
+            const foodName = document.getElementById('evFoodName').value.trim();
+            const foodType = document.getElementById('evFoodType').value;
+            const servings = document.getElementById('evServings').value.trim();
+            const expiryDate = document.getElementById('evExpiryDate').value;
+            const expiryTime = document.getElementById('evExpiryTime').value;
+            const address = document.getElementById('evAddress').value.trim();
+
+            if (!eventName || !donorName || !donorContact || !foodName || !servings || !expiryDate || !expiryTime || !address) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const order = {
+                id: 'e_' + Date.now() + '_' + Math.floor(Math.random()*1000),
+                source: 'event',
+                eventName,
+                donorName,
+                donorContact,
+                foodName,
+                foodType,
+                servings,
+                expiry: expiryDate + ' ' + expiryTime,
+                address,
+                status: 'Not yet booked',
+                postedAt: new Date().toISOString(),
+                pickup: null
+            };
+
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            history.push(order);
+            localStorage.setItem('foodHistory', JSON.stringify(history));
+
+            alert('Event food posted successfully');
+            // clear form
+            document.getElementById('evEventName').value = '';
+            document.getElementById('evDonorName').value = '';
+            document.getElementById('evDonorContact').value = '';
+            document.getElementById('evFoodName').value = '';
+            document.getElementById('evServings').value = '';
+            document.getElementById('evExpiryDate').value = '';
+            document.getElementById('evExpiryTime').value = '';
+            document.getElementById('evAddress').value = '';
+            renderEventHistory();
+            renderNgoList();
+        });
+
+        // Render Event history (only event posts)
+        function renderEventHistory() {
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            const tbody = document.getElementById('eventHistoryBody');
+            tbody.innerHTML = '';
+            // show only event posts
+            const eventPosts = history.filter(h => h.source === 'event');
+            if (eventPosts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:1rem;">No records found</td></tr>';
+                return;
+            }
+            eventPosts.slice().reverse().forEach(h=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    
+                    <td>${escapeHtml(h.donorName)}</td>
+                    <td>${escapeHtml(h.foodName)}</td>
+                   
+                    <td>${escapeHtml(h.servings)}</td>
+                    <td>${escapeHtml(h.expiry)}</td>
+                    <td>${escapeHtml(h.status || 'Not yet booked')}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupPerson) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupContact) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.orphanageName) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.orphanageContact) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupDate) : '-'}</td>
+                    <td>${h.pickup ? escapeHtml(h.pickup.pickupTime) : '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Event UI controls
+        document.getElementById('eventShowFormBtn').addEventListener('click', ()=>{
+            document.getElementById('eventForm').style.display = '';
+            document.getElementById('eventHistory').style.display = 'none';
+        });
+        document.getElementById('eventShowHistoryBtn').addEventListener('click', ()=>{
+            renderEventHistory();
+            document.getElementById('eventForm').style.display = 'none';
+            document.getElementById('eventHistory').style.display = '';
+        });
+        document.getElementById('eventBackBtn').addEventListener('click', ()=>{
+            document.getElementById('eventForm').style.display = '';
+            document.getElementById('eventHistory').style.display = 'none';
+        });
+
+        document.getElementById('eventClearHistoryBtn').addEventListener('click', ()=>{
+            if (!confirm('Clear all event posts?')) return;
+            const history = JSON.parse(localStorage.getItem('foodHistory') || '[]');
+            const remaining = history.filter(h => h.source !== 'event');
+            localStorage.setItem('foodHistory', JSON.stringify(remaining));
+            renderEventHistory();
+            renderNgoList();
+        });
+
+        /* ------------------ small helpers ------------------ */
+
+        function escapeHtml(str) {
+            if (!str && str !== 0) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+    </script>
+</body>
+</html>
